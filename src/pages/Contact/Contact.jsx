@@ -64,7 +64,7 @@ const MAIL_TO = `${MAIL_USER}@${MAIL_TLD}`;
 const FORM_ENDPOINT = 'https://formgong.com/submit';
 const FORM_ACCESS_KEY = 'fk_wGF7WJufhE4AUSZdkboRzFkT';
 
-/* La règle e-mail maison : au moins un caractère de chaque
+/* La regex (expression régulière) e-mail maison : au moins un caractère de chaque
    côté de l'arobase, un point dans le domaine, pas d'espace
    (le contrat complet vit dans l'en-tête du fichier). */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -81,16 +81,22 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const feedback = useRef(null);
 
+  /* Effet de bord assujetti aux deux états "failed" et "status" :
+  en cas d'échec de l'envoi, déplace le focus sur le message d'erreur
+  et permet aux lecteurs d'écran de l'annoncer. */
   useEffect(() => {
     if (failed && status) feedback.current?.focus();
   }, [failed, status]);
 
+  /* fonction appelée au clic sur Envoyer. Elle est asynchrone parce qu'elle doit attendre
+  la réponse du serveur avant de dire si ça a fonctionné. */
   async function handleSubmit(event) {
-    event.preventDefault();
+    event.preventDefault();   // le navigateur ne recharge pas la page :
+                              // le JavaScript s'occupe de l'envoi.
     if (busy) return; // double-clic pendant l'envoi → rien
 
-    const form = event.currentTarget;
-    const data = new FormData(form);
+    const form = event.currentTarget;  // le formulaire soumis
+    const data = new FormData(form);   // les valeurs des champs, prêtes à partir
 
     /* Honeypot côté client : un humain ne voit ni n'atteint ce
        champ (aria-hidden + tabIndex -1). Rempli = bot → on
@@ -102,33 +108,38 @@ export default function Contact() {
        champ en erreur, il remplace le geste natif perdu avec
        noValidate (le contrat complet vit dans l'en-tête). */
     
-    /* objet vide qui servira de relevé d'erreur: une clé par champ fautif,
+    /* objet vide qui servira de relevé d'erreur : une clé par champ fautif,
     la clé étant le name du champ, la valeur étant le message à afficher. */
     const next = {};
+    
     /* La boucle passe dans chaque champ du formulaire, dans l'ordre du JSX :
     botcheck (le honeypot), nom, email, message. Un champ sans attribut name
-    est ignoré (continue saute au suivant) */ 
+    (Honeypot) est ignoré (continue saute au suivant) */ 
     for (const field of form.elements) {
+      /* Si un champ n'a pas l'attribut name, il est ignoré
+      (continue : saute au suivant) */
       if (!field.name) continue;
-      /* Premier test : le champ est-il vide alors qu'il est requis ? */
+      /* Premier test : le champ est-il vide alors qu'il est requis ? 
+      Si oui, le message entre dans next (relevé d'erreur), le rendu l'affichera. */
       if (field.validity.valueMissing) {
         next[field.name] = 'Complétez ce champ';
-      /* Deuxième test, seulement si le premier est faux (le champ est rempli) : 
-      si c'est le champ e-mail et que sa valeur ne passe pas la regex maison,
-      le relevé prend « Adresse e-mail invalide » */
+      /* Si le champ est rempli, que c'est le champ e-mail et que sa valeur ne passe pas 
+      la regex maison, next prend « Adresse e-mail invalide » */
       } else if (field.name === 'email' && !EMAIL_RE.test(field.value.trim())) {
         next[field.name] = 'Adresse e-mail invalide';
       }
     }
     // Si le relevé d'erreurs contient quelque chose
     if (Object.keys(next).length) {
-      setErrors(next); // le relevé part dans l'état React, ce qui rend visibles les phrases rouges
-      form.querySelector(`[name="${Object.keys(next)[0]}"]`)?.focus(); //Le focus va sur le premier champ fautif
+      // le relevé part dans l'état React, ce qui rend visibles les phrases rouges
+      setErrors(next); 
+      //Le focus va sur le premier champ fautif
+      form.querySelector(`[name="${Object.keys(next)[0]}"]`)?.focus(); 
       return; // on s'arrête là, le formulaire ne part pas
     }
-    setErrors({}); // Si le relevé d'erreurs vide, tout est bon
+    setErrors({}); // Si le relevé d'erreurs est vide, tout est bon
 
-    setBusy(true); // bouton d'envoi n'est plus cliquaable tant que l'envoi est en cours
+    setBusy(true); // bouton d'envoi n'est plus cliquable tant que l'envoi est en cours
     setFailed(false); 
     setStatus('Envoi en cours…');
 
@@ -164,8 +175,7 @@ export default function Contact() {
     }
   }
 
-  /* Efface l'erreur du champ dès que la personne retape dedans :
-     le message est un rappel, pas une punition */
+  /* Efface l'erreur du champ dès que la personne retape dedans */
   function handleFieldChange(event) {
     const { name } = event.target;
     if (name && errors[name]) setErrors({ ...errors, [name]: '' });
@@ -234,7 +244,7 @@ export default function Contact() {
           </p>
 
           {/* noValidate coupe l'UI native du navigateur ; onChange
-              efface l'erreur du champ retapé dès la frappe. */}
+              efface l'erreur du champ retapé dès la frappe (handelFieldChange l. 179). */}
           <form className="contact__form" onSubmit={handleSubmit}
                 noValidate onChange={handleFieldChange} aria-busy={busy}>
             {/* Honeypot anti-bots : jamais visible, jamais rempli
@@ -251,6 +261,7 @@ export default function Contact() {
             <div className="contact__field">
               <div className="contact__field-head">
                 <label htmlFor="nom">Votre nom</label>
+                {/* si le relevé d'erreur existe, alors rends-le (cf. l. 125 et 135) */}
                 {errors.nom && (
                   <span className="contact__field-error" id="nom-error">{errors.nom}</span>
                 )}
@@ -265,6 +276,7 @@ export default function Contact() {
             <div className="contact__field">
               <div className="contact__field-head">
                 <label htmlFor="email">Votre e-mail</label>
+                {/* si le relevé d'erreur existe, alors rends-le (cf. l. 129 et 135) */}
                 {errors.email && (
                   <span className="contact__field-error" id="email-error">{errors.email}</span>
                 )}
@@ -279,6 +291,7 @@ export default function Contact() {
             <div className="contact__field">
               <div className="contact__field-head">
                 <label htmlFor="message">Votre message</label>
+                {/* si le relevé d'erreur existe, alors rends-le (cf. l. 125 et 135) */}
                 {errors.message && (
                   <span className="contact__field-error" id="message-error">{errors.message}</span>
                 )}
