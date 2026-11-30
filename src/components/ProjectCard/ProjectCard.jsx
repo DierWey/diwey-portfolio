@@ -43,6 +43,7 @@ vit dans _project-card.scss.
 ------------------------------------------------------------------ */
 
 export default function ProjectCard({ project }) {
+  // les champs de la fiche projet, sortis un par un pour la carte
   const { slug, title, stack, role, year, desc } = project;
   /* Nom affiché : la partie du "title" du json avant le tiret long
   même loi que le fil d'Ariane de la fiche projet). */
@@ -67,7 +68,7 @@ export default function ProjectCard({ project }) {
       </div>
 
       <div className="card__info">
-        {/* Badges techno : la donnée stack du JSON */}
+        {/* Badges technologiques : la donnée stack du JSON */}
         <ul className="card__badges">
           {stack.map((tech) => (
             <li key={tech} className="card__badge">{tech}</li>

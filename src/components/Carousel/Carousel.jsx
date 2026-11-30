@@ -5,14 +5,12 @@ import BrowserFrame from '../BrowserFrame/BrowserFrame';
 import Capture from '../Capture/Capture';
 import { hasCapture } from '../../utils/captures';
 
-const projects = data.projects;
-
 /* ------------------------------------------------------------------
    Carousel — carrousel des projets sélectionnés, page Accueil.
 
    Un projet à la fois, dans un BrowserFrame (adresse simulée
    {slug}.diwey.dev) : flèches précédent/suivant, compteur
-   numéroté (01 / 06) et titre du projet courant.
+   numéroté de 01 à 06 et titre du projet courant.
 
    Contrats :
    - La rotation est un état React (index), PAS une animation
@@ -31,13 +29,23 @@ const projects = data.projects;
    - aria-roledescription="carrousel" : annonce le motif aux
      lecteurs d'écran, le reste vit dans le DOM natif.
    ------------------------------------------------------------------ */
+
+// Tableau "projects" du json directement manipulable
+const projects = data.projects;
+
 export default function Carousel() {
+  // mémorisation du rang (index) de la fiche (projet), avec 0 comme valeur initiale pour l'index
   const [index, setIndex] = useState(0);
+  // la fiche (le projet) pointée par l'index courant
   const current = projects[index];
+  // nombre total de fiches
   const total = projects.length;
 
+  // Fonction qui permet de faire reculer d'une fiche, la première bouclant sur la dernière
   const previous = () => setIndex((i) => (i - 1 + total) % total);
+  // Fonction qui permet de faire avancer d'une fiche, la dernière bouclant sur la première
   const next = () => setIndex((i) => (i + 1) % total);
+  // numéro courant du compteur, affiché à deux chiffres : 1 devient 01
   const numero = String(index + 1).padStart(2, '0');
 
   return (
@@ -52,19 +60,17 @@ export default function Carousel() {
             to={`/portfolio/${current.slug}`}
             aria-label={`Voir le projet ${current.title}`}
           >
-            {/* Capture réelle si le rôle existe, placeholder
-                sinon (repli de résilience, jamais de trou).
-                alt="" : le nom accessible du lien vit dans
-                l'aria-label ci-dessus — l'image ne le répète pas
-                (c'est une capture, pas une information). */}
             {hasCapture(current.slug, 'carousel') ? (
+              // Si le rôle carousel existe, alors on affiche la capture correspondante
               <Capture
                 slug={current.slug}
                 role="carousel"
-                alt=""
+                alt=""  /* alt="" : le nom accessible du lien vit dans
+                        l'aria-label ci-dessus — l'image ne le répète pas */
                 className="carousel__image"
               />
             ) : (
+              // Sinon, affichage du placeholder
               <div className="carousel__capture">
                 <span>Capture — {current.title}</span>
               </div>

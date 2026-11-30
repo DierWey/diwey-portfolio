@@ -26,6 +26,7 @@ export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer__inner">
+        
         <p className="footer__copyright">© 2026 Diwey.dev - Le détail compte</p>
 
         <nav className="footer__nav" aria-label="Liens externes">
@@ -56,6 +57,7 @@ export default function Footer() {
             Confidentialité
           </Link>
         </nav>
+
       </div>
     </footer>
   );

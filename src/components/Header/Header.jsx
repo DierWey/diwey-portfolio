@@ -26,10 +26,17 @@ le repère visuel est l'essentiel, le lecteur d'écran sait déjà où il est
 par le href courant.
 ------------------------------------------------------------------------ */
 
+/* classes d'un lien du menu de navigation en fonction de l'état actif signalé par le routeur.
+Si actif les classes sont 'header__link' et ' header__link--active'
+Sinon, juste 'header__link' */
+const linkClass = ({ isActive }) =>
+  'header__link' + (isActive ? ' header__link--active' : '');
+
 export default function Header() {
   return (
     <header id="top" className="header">
       <div className="header__inner">
+
         <Link to="/" className="header__logo">
           <div className="header__logo-mark">
             <img src={logo} alt="" />
@@ -39,17 +46,20 @@ export default function Header() {
             <span className="header__baseline">Le détail compte.</span>
           </span>
         </Link>
+
         <nav className="header__nav" aria-label="Navigation principale">
-          <NavLink to="/" end className={({ isActive }) => 'header__link' + (isActive ? ' header__link--active' : '')}>
+           {/* end : lien actif que si l'adresse est exactement "/" */}
+          <NavLink to="/" end className={linkClass}>
             Accueil
           </NavLink>
-          <NavLink to="/portfolio" className={({ isActive }) => 'header__link' + (isActive ? ' header__link--active' : '')}>
+          <NavLink to="/portfolio" className={linkClass}>
             Portfolio
           </NavLink>
-          <NavLink to="/contact" className={({ isActive }) => 'header__link' + (isActive ? ' header__link--active' : '')}>
+          <NavLink to="/contact" className={linkClass}>
             Contact
           </NavLink>
         </nav>
+
       </div>
     </header>
   );

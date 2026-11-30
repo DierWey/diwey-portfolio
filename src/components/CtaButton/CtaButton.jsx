@@ -24,13 +24,13 @@ import { Link } from "react-router-dom";
 
 export default function CtaButton({
   to = null,          // route interne : rend un <Link>
-  href = null,        // externe ou fichier : rend un <a>
+  href = null,        // adresse externe ou fichier : rend un <a>
   target = null,      // cf. deuxième rendu
   type = "button",     // submit / reset si <button>
   variant = "primary", // primary (accent/surface) ou secondary (accent-soft/ink)
   size = "lg",         // lg ou sm
-  disabled = false,    // transmis au <button> seul : désactive le bouton pendant l'envoi
-                       // (le lien n'a pas de soumission, pas d'état à désactiver)
+  disabled = false,    /* transmis au <button> seul : désactive le bouton pendant l'envoi
+                       (le lien n'a pas de soumission, pas d'état à désactiver) */
   children,            // libellé et flèche (séparés par un gap de 16 dans le .scss)
   className = "",
 }) {
@@ -48,6 +48,8 @@ export default function CtaButton({
   On rend une balise a, et on tient le contrat sécurité : target="_blank" reçu
   impose rel="noreferrer noopener" ; sinon, pas de rel. */
   if (href) {
+    /* protection du nouvel onglet : la page ouverte ne sait pas d'où elle vient (noreferrer)
+    et ne peut pas y retourner (noopener) */
     const rel = target === "_blank" ? "noreferrer noopener" : undefined;
     return (
       <a href={href} target={target} rel={rel} className={classes}>
@@ -56,8 +58,8 @@ export default function CtaButton({
     );
   }
 
-  /* Troisième rendu : par défaut, il n'y a ni route interne ni adresse externe.
-  On rend une balise button du type demandé. C'est le seul des trois rendus qui
-  possède disabled : on le transmet. */
+  /* Troisième rendu : bouton d'action (soumission). Ni route interne ni adresse
+  externe. Une vraie balise <button>, du type demandé. Seul rendu à accepter disabled
+  (attribut natif du bouton) */
   return <button type={type} className={classes} disabled={disabled}>{children}</button>;
 }
